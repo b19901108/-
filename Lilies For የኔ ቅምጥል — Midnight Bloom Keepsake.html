@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lilies For የኔ ቅምጥል — Midnight Bloom Keepsake</title>
+<!-- Tailwind CSS for Responsive Glassmorphic Vault & Modals -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Inter, Playfair Display, Cormorant Garamond & Noto Sans Ethiopic -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --glass-bg: rgba(14, 12, 20, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --glass-hover: rgba(255, 255, 255, 0.18);
+    --champagne-gold: #f5d076;
+    --rose-blush: #f472b6;
+    --text-main: rgba(255, 255, 255, 0.94);
+    --text-muted: rgba(255, 255, 255, 0.58);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #030305;
+    overflow: hidden;
+    font-family: 'Inter', 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-main);
+  }
+
+  .font-display {
+    font-family: 'Playfair Display', 'Noto Sans Ethiopic', serif;
+  }
+
+  .font-editorial {
+    font-family: 'Cormorant Garamond', 'Noto Sans Ethiopic', serif;
+  }
+
+  /* 3D WebGL Canvas */
+  canvas#c {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    z-index: 0;
+  }
+
+  canvas#c:active {
+    cursor: grabbing;
+  }
+
+  /* 2D Bioluminescent Butterflies Overlay Canvas */
+  canvas#butterflyCanvas {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.45s ease;
+  }
+
+  canvas#butterflyCanvas.butterfly-hoverable {
+    cursor: pointer;
+  }
+
+  /* Subtle Dark Radial Vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 40%, rgba(3, 3, 8, 0.65) 100%);
+  }
+
+  /* ===================================================================== */
+  /* TOP HEADER BAR                                                        */
+  /* ===================================================================== */
+  .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .top-bar.hidden-art-mode .hide-in-art,
+  .top-bar.hidden-art-mode .brand {
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+  }
+
+  .brand {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .brand span {
+    font-family: 'Noto Sans Ethiopic', 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #f5d076, #fde68a, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .hud-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    transition: all 0.22s ease;
+  }
+
+  .hud-pill-btn:hover {
+    background: var(--glass-hover);
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .hud-pill-btn.gift-pill {
+    background: linear-gradient(135deg, rgba(245, 208, 118, 0.22), rgba(244, 114, 182, 0.22));
+    border-color: rgba(245, 208, 118, 0.45);
+    color: #fef3c7;
+  }
+
+  .hud-pill-btn.gift-pill:hover {
+    background: linear-gradient(135deg, rgba(245, 208, 118, 0.34), rgba(244, 114, 182, 0.34));
+  }
+
+  /* ===================================================================== */
+  /* FLOATING COVER CARD                                                   */
+  /* ===================================================================== */
+  .cover-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 132px;
+    transform: translateX(-50%);
+    z-index: 12;
+    width: calc(100% - 28px);
+    max-width: 390px;
+    pointer-events: auto;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cover-overlay.hidden-cover {
+    opacity: 0;
+    transform: translate(-50%, 26px) scale(0.96);
+    pointer-events: none;
+  }
+
+  .cover-glass {
+    text-align: center;
+    padding: 20px 20px 18px;
+    border-radius: 26px;
+    background: rgba(12, 10, 18, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .open-gift-cta {
+    background: linear-gradient(135deg, #f5d076 0%, #f472b6 100%);
+    color: #09060e;
+    border: none;
+    box-shadow: 0 10px 28px rgba(244, 114, 182, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.28) inset;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  .open-gift-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 32px rgba(244, 114, 182, 0.48);
+  }
+
+  .open-gift-cta:active {
+    transform: scale(0.98);
+  }
+
+  /* ===================================================================== */
+  /* KEEPSAKE VAULT DRAWER                                                 */
+  /* ===================================================================== */
+  .vault-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 66px;
+    transform: translateX(-50%);
+    z-index: 25;
+    width: calc(100% - 24px);
+    max-width: 440px;
+    max-height: min(74vh, 580px);
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vault-overlay.vault-closed {
+    opacity: 0;
+    transform: translate(-50%, 36px) scale(0.96);
+    pointer-events: none;
+  }
+
+  .vault-glass {
+    display: flex;
+    flex-direction: column;
+    max-height: min(74vh, 580px);
+    border-radius: 26px;
+    background: rgba(12, 10, 20, 0.78);
+    border: 1px solid rgba(245, 208, 118, 0.24);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  /* ===================================================================== */
+  /* BOTTOM FLOATING 3D CONTROLS DOCK                                      */
+  /* ===================================================================== */
+  .controls-wrapper {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 15;
+    width: calc(100% - 24px);
+    max-width: 680px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .controls-wrapper.hidden-art-mode {
+    opacity: 0;
+    transform: translate(-50%, 28px);
+    pointer-events: none;
+  }
+
+  .glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 10px 14px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+    transition: all 0.3s ease;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .palettes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .palettes::-webkit-scrollbar {
+    display: none;
+  }
+
+  .palette-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .palette-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: var(--text-main);
+  }
+
+  .palette-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+  }
+
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .collapse-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+  }
+
+  .collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .collapse-btn svg {
+    transition: transform 0.28s ease;
+  }
+
+  .panel-body {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    max-height: 180px;
+    opacity: 1;
+    transition: max-height 0.32s ease, opacity 0.25s ease, margin-top 0.32s ease;
+  }
+
+  .glass-panel.collapsed .panel-body {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    pointer-events: none;
+  }
+
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 520px) {
+    .sliders-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .cover-overlay {
+      bottom: 108px;
+    }
+    .top-bar {
+      padding: 10px 12px;
+    }
+    .hud-pill-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .hint-text {
+      display: none;
+    }
+    .actions-row {
+      justify-content: center;
+    }
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+  }
+
+  .actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .hint-text {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .action-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+  }
+
+  .action-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .action-btn.primary {
+    background: rgba(244, 114, 182, 0.2);
+    border-color: rgba(244, 114, 182, 0.42);
+    color: #fbcfe8;
+  }
+
+  /* Letter Stagger Animation */
+  @keyframes letterFade {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .letter-para {
+    opacity: 0;
+    animation: letterFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* Waveform Animation */
+  @keyframes waveBounce {
+    0%, 100% { transform: scaleY(0.32); }
+    50% { transform: scaleY(1); }
+  }
+  .wave-active {
+    animation: waveBounce 0.7s ease-in-out infinite;
+  }
+
+  /* Custom Thin Scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(245, 208, 118, 0.28);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+
+<div class="vignette"></div>
+
+<!-- ===================================================================== -->
+<!-- TOP HEADER BAR: BRAND + GIFT / MEMORIES / PERSONALIZE / HIDE UI PILLS -->
+<!-- ===================================================================== -->
+<header class="top-bar" id="topBar">
+  <div class="brand">
+    <h1>Lilies For</h1>
+    <span id="brandSubName">የኔ ቅምጥል</span>
+  </div>
+
+  <div class="top-actions">
+    <button class="hud-pill-btn gift-pill hide-in-art" id="toggleGiftPillBtn" onclick="toggleVault()">
+      <span>🎁</span>
+      <span id="toggleGiftPillLabel">Open Gift</span>
+    </button>
+
+    <button class="hud-pill-btn hide-in-art" onclick="openMemoryLightbox(0)" title="Browse Butterfly Memories">
+      <span>🦋</span>
+      <span>Memories</span>
+    </button>
+
+    <button class="hud-pill-btn hide-in-art" onclick="openPersonalizeModal()" title="Customize Letter, Voice & Moments">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <span>Personalize</span>
+    </button>
+
+    <button class="hud-pill-btn" id="artModeBtn" title="Toggle Pure Art Mode (H)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span id="artModeLabel">Hide UI</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===================================================================== -->
+<!-- FLOATING COVER CARD OVER THE 3D PARTICLE LILIES                       -->
+<!-- ===================================================================== -->
+<section class="cover-overlay" id="coverOverlay">
+  <div class="cover-glass">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-300/25 text-pink-200 text-[10.5px] font-medium tracking-wider uppercase mb-2.5">
+      <span>✦</span>
+      <span>Midnight Bloom • Christmas 2026</span>
+      <span>✦</span>
+    </div>
+
+    <h2 class="font-display text-2xl sm:text-[28px] font-bold leading-snug text-white">
+      Merry Christmas,<br>
+      <span id="coverTitleName" class="text-transparent bg-clip-text bg-gradient-to-r from-[#f5d076] via-[#fde68a] to-[#f472b6]">
+        የኔ ቅምጥል
+      </span>
+    </h2>
+
+    <p id="coverSubtitleText" class="font-editorial italic text-base sm:text-lg text-stone-200/90 mt-1.5 leading-snug">
+      Drag to orbit the lilies in 3D, or unwrap the keepsake I made just for you.
+    </p>
+    <p class="mt-1.5 text-[11px] text-[#f5d076]/90 tracking-wide">
+      ✦ Tap any glowing butterfly to open a photo memory
+    </p>
+
+    <button onclick="openVault()" class="open-gift-cta w-full mt-3.5 py-3 px-5 rounded-2xl flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold tracking-wide cursor-pointer">
+      <span>✨</span>
+      <span>Open Your Gift</span>
+    </button>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- FROSTED-GLASS PERSONAL VAULT DRAWER (LETTER / VOICE / MOMENTS)        -->
+<!-- ===================================================================== -->
+<section class="vault-overlay vault-closed" id="vaultOverlay">
+  <div class="vault-glass">
+    <!-- Vault Header -->
+    <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <span class="text-[10px] uppercase tracking-[0.18em] text-pink-300/90 font-semibold">Midnight Bloom Keepsake</span>
+        <h3 class="font-display text-lg font-bold text-white leading-tight">
+          For <span id="vaultHeaderName" class="text-[#f5d076]">የኔ ቅምጥል</span>
+        </h3>
+      </div>
+      <button onclick="closeVault()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-stone-200 transition cursor-pointer" title="Minimize Gift Drawer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3 Vault Tabs -->
+    <nav class="grid grid-cols-3 gap-1.5 p-1.5 mx-4 mt-3 rounded-2xl bg-black/40 border border-white/10">
+      <button id="vTab-letter" onclick="switchVaultTab('letter')" class="py-2 px-2 rounded-xl text-xs font-semibold transition bg-[#f5d076]/20 text-[#f5d076] border border-[#f5d076]/35 cursor-pointer">
+        Letter
+      </button>
+      <button id="vTab-voice" onclick="switchVaultTab('voice')" class="py-2 px-2 rounded-xl text-xs font-medium transition text-stone-300 hover:text-white border border-transparent cursor-pointer">
+        Voice
+      </button>
+      <button id="vTab-moments" onclick="switchVaultTab('moments')" class="py-2 px-2 rounded-xl text-xs font-medium transition text-stone-300 hover:text-white border border-transparent cursor-pointer">
+        Moments
+      </button>
+    </nav>
+
+    <!-- Vault Scrollable Body -->
+    <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+      
+      <!-- TAB 1: LETTER -->
+      <div id="vPanel-letter" class="space-y-4">
+        <div class="rounded-2xl bg-white/[0.04] border border-[#f5d076]/20 p-4 space-y-3">
+          <div class="flex items-center justify-between text-[11px] text-[#f5d076]/85 font-editorial italic">
+            <span>Christmas 2026</span>
+            <span>✦ Written for you</span>
+          </div>
+
+          <div id="letterParagraphsBox" class="font-editorial text-[17px] sm:text-[18px] text-stone-100 leading-relaxed space-y-3">
+            <!-- Staggered paragraphs injected here -->
+          </div>
+
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+            <span id="letterSignOffDisplay" class="font-editorial italic text-sm text-pink-300">
+              — Always cheering for you ✨
+            </span>
+            <button onclick="renderLetterContent()" class="text-[11px] text-stone-400 hover:text-[#f5d076] underline cursor-pointer">
+              Replay
+            </button>
+          </div>
+        </div>
+
+        <!-- Send a Sparkle CTA -> triggers 3D Pollen Burst on WebGL Canvas -->
+        <button onclick="sendSparkleBurst()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-500/25 via-[#f5d076]/25 to-pink-500/25 hover:from-pink-500/35 hover:to-[#f5d076]/35 border border-pink-300/40 flex items-center justify-center gap-2 text-xs font-semibold text-pink-100 transition active:scale-95 cursor-pointer shadow-lg">
+          <span>✦ Send a Sparkle</span>
+          <span id="sparkleCountBadge" class="px-2 py-0.5 rounded-full bg-black/45 text-[#f5d076] text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 2: VOICE (MULTI-TRACK PLAYLIST) -->
+      <div id="vPanel-voice" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs text-stone-300">Voice notes & holiday chimes</span>
+          <span id="voiceCountLabel" class="text-[11px] text-[#f5d076] font-medium">2 Tracks</span>
+        </div>
+
+        <div id="voicePlaylistBox" class="space-y-2.5">
+          <!-- Voice cards rendered dynamically -->
+        </div>
+
+        <audio id="vaultAudioEl" preload="metadata"></audio>
+      </div>
+
+      <!-- TAB 3: MOMENTS (PHOTO & VIDEO GALLERY) -->
+      <div id="vPanel-moments" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs text-stone-300">Photos & video memories</span>
+          <button onclick="openPersonalizeModal()" class="text-[11px] text-[#f5d076] hover:underline cursor-pointer">+ Add Media</button>
+        </div>
+
+        <div id="momentsGalleryBox" class="space-y-3.5">
+          <!-- Moments rendered dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- BOTTOM FLOATING GLASSMORPHIC 3D CONTROLS DOCK                         -->
+<!-- ===================================================================== -->
+<div class="controls-wrapper" id="controlsWrapper">
+  <div class="glass-panel" id="glassPanel">
+    <div class="panel-header">
+      <div class="palettes" id="paletteSelector">
+        <button class="palette-btn active" data-palette="stargazer">
+          <span class="swatch" style="background:#f43f8e;color:#f43f8e"></span>Stargazer
+        </button>
+        <button class="palette-btn" data-palette="tiger">
+          <span class="swatch" style="background:#f59e0b;color:#f59e0b"></span>Royal Gold
+        </button>
+        <button class="palette-btn" data-palette="moonlight">
+          <span class="swatch" style="background:#e2e8f0;color:#e2e8f0"></span>Moonlight
+        </button>
+        <button class="palette-btn" data-palette="biolum">
+          <span class="swatch" style="background:#38bdf8;color:#38bdf8"></span>Bioluminescent
+        </button>
+      </div>
+      <button class="collapse-btn" id="collapseBtn" title="Minimize Controls">
+        <svg id="chevronIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="panel-body">
+      <div class="sliders-grid">
+        <div class="control-item">
+          <div class="control-label"><span>Breeze</span><span id="windVal">1.0x</span></div>
+          <input type="range" id="windSlider" min="0" max="2.5" step="0.05" value="1.0">
+        </div>
+        <div class="control-item">
+          <div class="control-label"><span>Luminous Glow</span><span id="glowVal">1.15x</span></div>
+          <input type="range" id="glowSlider" min="0.5" max="2.0" step="0.05" value="1.15">
+        </div>
+        <div class="control-item">
+          <div class="control-label"><span>Orbit Drift</span><span id="rotVal">0.6x</span></div>
+          <input type="range" id="rotSlider" min="0" max="2.0" step="0.05" value="0.6">
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <span class="hint-text">Drag to orbit · Scroll to zoom · Click for breeze</span>
+        <div class="action-buttons">
+          <button class="action-btn" id="butterflyToggleBtn" title="Toggle Glowing Butterflies">🦋 On</button>
+          <button class="action-btn primary" id="burstBtn">✦ Pollen Burst</button>
+          <button class="action-btn" id="resetBtn">Reset View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- PERSONALIZE STUDIO MODAL                                              -->
+<!-- ===================================================================== -->
+<div id="personalizeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md">
+  <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#0c0a14]/95 border border-[#f5d076]/30 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-[#f5d076]/15 to-pink-500/15">
+      <div>
+        <h3 class="font-display text-base font-bold text-[#f5d076]">Personalize Keepsake</h3>
+        <p class="text-[11px] text-stone-300">Customize name, letter, voice notes & moments</p>
+      </div>
+      <button onclick="closePersonalizeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto flex-1">
+      <!-- 1. Name & Cover Subtitle -->
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#f5d076]">1. Her Name & Cover Line</label>
+        <input id="studioNameInput" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-[#f5d076]" placeholder="የኔ ቅምጥል">
+        <input id="studioSubInput" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-stone-200 focus:outline-none focus:border-[#f5d076]" placeholder="Cover subtitle">
+      </div>
+
+      <!-- 2. Letter -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-pink-300">2. Personal Letter</label>
+          <span class="text-[10px] text-stone-400">Blank line = new paragraph</span>
+        </div>
+        <textarea id="studioLetterInput" rows="4" class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-stone-100 leading-relaxed focus:outline-none focus:border-pink-400"></textarea>
+        <input id="studioSignOffInput" type="text" class="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-pink-200 focus:outline-none focus:border-pink-400">
+      </div>
+
+      <!-- 3. Upload Multiple Audio Files -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold uppercase tracking-wider text-[#f5d076]">3. Voice Notes (<span id="studioAudioCount">2</span>)</label>
+          <label class="px-3 py-1 rounded-xl bg-[#f5d076]/20 hover:bg-[#f5d076]/30 border border-[#f5d076]/40 text-[#f5d076] text-[11px] font-semibold cursor-pointer">
+            + Add Audio
+            <input type="file" accept="audio/*" multiple class="hidden" onchange="handleStudioAudioUpload(event)">
+          </label>
+        </div>
+        <div id="studioAudioList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 4. Upload Multiple Photos & Videos -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold uppercase tracking-wider text-emerald-300">4. Moments (<span id="studioMomentCount">4</span>)</label>
+          <label class="px-3 py-1 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold cursor-pointer">
+            + Add Photos / Videos
+            <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleStudioMomentUpload(event)">
+          </label>
+        </div>
+        <div id="studioMomentList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- 5. Per-Butterfly Memory Assignments -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold uppercase tracking-wider text-pink-300">5. Butterfly Memories (<span id="studioButterflyCount">8</span>)</label>
+          <span class="text-[10px] text-stone-400">Tap butterfly on canvas to view</span>
+        </div>
+        <div id="studioButterflyList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-white/10 bg-black/40 flex items-center justify-between gap-2">
+      <button onclick="copyShareableUrl()" id="copyLinkBtn" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-stone-200 font-medium cursor-pointer transition">
+        Copy Link
+      </button>
+      <button onclick="saveStudioSettings()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#f5d076] to-[#f472b6] text-[#050508] font-bold text-xs uppercase tracking-wider shadow-lg cursor-pointer">
+        Save & Apply
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- BUTTERFLY POLAROID / MEMORY LIGHTBOX MODAL                            -->
+<!-- ===================================================================== -->
+<div id="memoryLightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md" onclick="handleLightboxBackdrop(event)">
+  <div class="w-full max-w-sm rounded-3xl bg-[#120e1c]/92 border border-[#f5d076]/35 shadow-2xl overflow-hidden flex flex-col">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-[#f5d076]/15 to-pink-500/15">
+      <div class="flex items-center gap-2 min-w-0">
+        <span>🦋</span>
+        <span id="lightboxTag" class="text-[11px] font-semibold uppercase tracking-wider text-[#f5d076] truncate">Memory #1</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="lightboxDate" class="text-[10px] text-stone-300">Dec 2026</span>
+        <button onclick="closeMemoryLightbox()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer" title="Close (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <div class="rounded-2xl bg-[#fbf7f0] text-stone-900 p-3 shadow-xl border border-amber-100/70">
+        <div class="aspect-[4/3] w-full rounded-xl overflow-hidden bg-stone-900 relative">
+          <img id="lightboxPhoto" src="" alt="Butterfly memory" class="w-full h-full object-cover">
+        </div>
+        <p id="lightboxCaption" class="font-editorial italic text-lg text-stone-800 mt-3 px-1 leading-snug">
+          Warm holiday memory.
+        </p>
+      </div>
+
+      <div class="mt-3.5 flex items-center justify-between gap-2">
+        <button onclick="stepMemoryLightbox(-1)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white cursor-pointer">
+          ← Prev
+        </button>
+        <span id="lightboxCounter" class="text-xs text-stone-300 font-medium">1 / 8</span>
+        <button onclick="stepMemoryLightbox(1)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white cursor-pointer">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+<canvas id="butterflyCanvas"></canvas>
+
+<script>
+// ============================================================================
+// PART 0: BUILT-IN ILLUSTRATED AESTHETIC SVG ARTWORK (NO EXTERNAL PLACEHOLDERS)
+// ============================================================================
+function svgToDataUri(svg) {
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+}
+
+const BUILTIN_ART = {
+  goldenHour: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1a1030"/><stop offset="55%" stop-color="#5a264d"/><stop offset="100%" stop-color="#f5b971"/>
+        </linearGradient>
+        <radialGradient id="sun" cx="50%" cy="62%" r="36%">
+          <stop offset="0%" stop-color="#fff4c2"/><stop offset="45%" stop-color="#f5d076" stop-opacity="0.7"/><stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#sky)"/>
+      <circle cx="320" cy="300" r="170" fill="url(#sun)"/>
+      <circle cx="320" cy="295" r="54" fill="#fff6d6" opacity="0.92"/>
+      <path d="M0 365 Q160 315 320 355 T640 340 L640 480 L0 480 Z" fill="#180e24"/>
+      <path d="M0 400 Q210 355 420 390 T640 375 L640 480 L0 480 Z" fill="#0d0814"/>
+      <g fill="#fff6d6" opacity="0.85">
+        <circle cx="110" cy="95" r="2"/><circle cx="215" cy="70" r="1.5"/><circle cx="485" cy="88" r="2.2"/>
+        <circle cx="545" cy="145" r="1.5"/><circle cx="165" cy="180" r="1.8"/><circle cx="430" cy="155" r="1.4"/>
+      </g>
+      <g fill="#f5d076" opacity="0.7">
+        <circle cx="190" cy="260" r="4"/><circle cx="450" cy="240" r="3.5"/><circle cx="270" cy="220" r="2.5"/><circle cx="390" cy="275" r="3"/>
+      </g>
+    </svg>
+  `),
+  coffeeRun: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#221520"/><stop offset="100%" stop-color="#110c16"/>
+        </linearGradient>
+        <radialGradient id="warm" cx="50%" cy="55%" r="45%">
+          <stop offset="0%" stop-color="#f5d076" stop-opacity="0.35"/><stop offset="100%" stop-color="#f5d076" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <circle cx="320" cy="270" r="220" fill="url(#warm)"/>
+      <ellipse cx="320" cy="340" rx="135" ry="26" fill="#3a2736"/>
+      <ellipse cx="320" cy="336" rx="120" ry="20" fill="#f7efe4"/>
+      <path d="M235 225 L405 225 L385 322 C382 340 258 340 255 322 Z" fill="#fbf5ec"/>
+      <path d="M398 242 C442 242 442 302 388 302" fill="none" stroke="#fbf5ec" stroke-width="18" stroke-linecap="round"/>
+      <ellipse cx="320" cy="225" rx="85" ry="18" fill="#4a2b1d"/>
+      <path d="M320 220 C310 212 298 218 304 226 C310 232 320 234 320 236 C320 234 330 232 336 226 C342 218 330 212 320 220 Z" fill="#f5e6d3"/>
+      <g fill="none" stroke="#f5d076" stroke-width="4" stroke-linecap="round" opacity="0.65">
+        <path d="M285 190 Q272 160 288 130 T286 85"/>
+        <path d="M320 182 Q335 148 318 118 T322 72"/>
+        <path d="M355 190 Q342 160 358 130 T354 88"/>
+      </g>
+    </svg>
+  `),
+  midnightBloom: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+          <stop offset="0%" stop-color="#29123a"/><stop offset="60%" stop-color="#110b1f"/><stop offset="100%" stop-color="#05040a"/>
+        </radialGradient>
+        <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fbcfe8"/><stop offset="55%" stop-color="#f472b6"/><stop offset="100%" stop-color="#9d174d"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <g transform="translate(320,240)">
+        <ellipse cx="0" cy="-86" rx="34" ry="86" fill="url(#petal)" opacity="0.95"/>
+        <ellipse cx="0" cy="86" rx="34" ry="86" fill="url(#petal)" opacity="0.9" transform="rotate(180 0 86)"/>
+        <ellipse cx="0" cy="-86" rx="32" ry="86" fill="url(#petal)" opacity="0.92" transform="rotate(60)"/>
+        <ellipse cx="0" cy="-86" rx="32" ry="86" fill="url(#petal)" opacity="0.92" transform="rotate(120)"/>
+        <ellipse cx="0" cy="-86" rx="32" ry="86" fill="url(#petal)" opacity="0.92" transform="rotate(240)"/>
+        <ellipse cx="0" cy="-86" rx="32" ry="86" fill="url(#petal)" opacity="0.92" transform="rotate(300)"/>
+        <circle cx="0" cy="0" r="24" fill="#f5d076" opacity="0.9"/>
+        <circle cx="0" cy="0" r="10" fill="#fffbeb"/>
+      </g>
+      <g fill="#f5d076" opacity="0.85">
+        <circle cx="140" cy="120" r="2.5"/><circle cx="510" cy="110" r="3"/><circle cx="170" cy="360" r="2.2"/>
+        <circle cx="490" cy="340" r="2.8"/><circle cx="320" cy="60" r="2"/><circle cx="240" cy="95" r="1.6"/>
+      </g>
+    </svg>
+  `),
+  insideJoke: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2b1224"/><stop offset="100%" stop-color="#140b18"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <circle cx="180" cy="170" r="95" fill="#f472b6" opacity="0.16"/>
+      <circle cx="460" cy="310" r="120" fill="#f5d076" opacity="0.14"/>
+      <rect x="130" y="135" width="240" height="96" rx="28" fill="#f472b6" opacity="0.9"/>
+      <polygon points="175,231 205,231 165,266" fill="#f472b6" opacity="0.9"/>
+      <circle cx="205" cy="183" r="8" fill="#fff"/><circle cx="250" cy="183" r="8" fill="#fff"/><circle cx="295" cy="183" r="8" fill="#fff"/>
+      <rect x="270" y="255" width="240" height="92" rx="28" fill="#f5d076" opacity="0.92"/>
+      <polygon points="435,347 465,347 478,382" fill="#f5d076" opacity="0.92"/>
+      <path d="M355 292 L370 307 L398 279" fill="none" stroke="#1b111c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+      <g fill="#1b111c" opacity="0.75">
+        <circle cx="348" cy="301" r="7"/><circle cx="390" cy="301" r="7"/><circle cx="432" cy="301" r="7"/>
+      </g>
+    </svg>
+  `),
+  sunsetWalk: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#191336"/><stop offset="45%" stop-color="#7c3a6e"/><stop offset="80%" stop-color="#e88a7c"/><stop offset="100%" stop-color="#f9d89c"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#sky)"/>
+      <circle cx="320" cy="318" r="68" fill="#fff2cc" opacity="0.88"/>
+      <path d="M0 325 L120 275 L250 325 L390 265 L520 325 L640 285 L640 480 L0 480 Z" fill="#231231"/>
+      <path d="M0 360 Q320 330 640 365 L640 480 L0 480 Z" fill="#12091c"/>
+      <path d="M275 480 L314 360 L326 360 L365 480 Z" fill="#f5d076" opacity="0.35"/>
+      <g fill="#fff8e1" opacity="0.8">
+        <circle cx="95" cy="80" r="2"/><circle cx="520" cy="65" r="2.2"/><circle cx="390" cy="110" r="1.5"/><circle cx="220" cy="95" r="1.8"/>
+      </g>
+    </svg>
+  `),
+  playlistTwin: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f2027"/><stop offset="100%" stop-color="#191128"/>
+        </linearGradient>
+        <radialGradient id="disc" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="45%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0b1120"/>
+        </radialGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <circle cx="320" cy="240" r="150" fill="url(#disc)" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.45"/>
+      <circle cx="320" cy="240" r="115" fill="none" stroke="#94a3b8" stroke-opacity="0.2" stroke-width="2"/>
+      <circle cx="320" cy="240" r="85" fill="none" stroke="#94a3b8" stroke-opacity="0.2" stroke-width="2"/>
+      <circle cx="320" cy="240" r="46" fill="#f472b6"/>
+      <circle cx="320" cy="240" r="14" fill="#0f172a"/>
+      <g fill="#f5d076" opacity="0.85">
+        <rect x="75" y="210" width="8" height="60" rx="4"/><rect x="95" y="185" width="8" height="110" rx="4"/><rect x="115" y="220" width="8" height="40" rx="4"/>
+        <rect x="515" y="215" width="8" height="50" rx="4"/><rect x="535" y="180" width="8" height="120" rx="4"/><rect x="555" y="205" width="8" height="70" rx="4"/>
+      </g>
+    </svg>
+  `),
+  firstSnow: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <circle cx="500" cy="110" r="46" fill="#e2e8f0" opacity="0.9"/>
+      <path d="M0 370 Q180 320 350 365 T640 345 L640 480 L0 480 Z" fill="#cbd5e1" opacity="0.2"/>
+      <path d="M0 405 Q200 370 420 400 T640 385 L640 480 L0 480 Z" fill="#e2e8f0" opacity="0.35"/>
+      <g fill="#f8fafc" opacity="0.85">
+        <circle cx="90" cy="95" r="4"/><circle cx="170" cy="150" r="3"/><circle cx="240" cy="80" r="5"/>
+        <circle cx="330" cy="140" r="3.5"/><circle cx="410" cy="90" r="4"/><circle cx="130" cy="240" r="3.5"/>
+        <circle cx="280" cy="220" r="4.5"/><circle cx="450" cy="215" r="3"/><circle cx="550" cy="260" r="4"/>
+        <circle cx="200" cy="310" r="3"/><circle cx="360" cy="295" r="4"/><circle cx="510" cy="330" r="2.8"/>
+      </g>
+    </svg>
+  `),
+  favoriteFriend: svgToDataUri(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="48%" r="65%">
+          <stop offset="0%" stop-color="#3b1634"/><stop offset="65%" stop-color="#180d22"/><stop offset="100%" stop-color="#09060e"/>
+        </radialGradient>
+        <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f5d076"/><stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="480" fill="url(#bg)"/>
+      <path d="M320 365 C320 365 165 270 165 178 C165 128 205 95 250 95 C284 95 308 114 320 138 C332 114 356 95 390 95 C435 95 475 128 475 178 C475 270 320 365 320 365 Z" fill="url(#heart)"/>
+      <g fill="#fff8e1" opacity="0.85">
+        <circle cx="145" cy="115" r="3"/><circle cx="495" cy="125" r="2.5"/><circle cx="195" cy="360" r="2.2"/><circle cx="455" cy="350" r="3"/>
+      </g>
+    </svg>
+  `)
+};
+
+// ============================================================================
+// PART 1: 3D WEBGL PARTICLE LILIES ENGINE ("Lilies For የኔ ቅምጥል")
+// ============================================================================
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+
+const TAU = Math.PI * 2;
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const add = (...v) => v.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
+const mul = (v, k) => [v[0] * k, v[1] * k, v[2] * k];
+const mix = (a, b, t) => {
+  t = Math.max(0, Math.min(1, t));
+  return add(mul(a, 1 - t), mul(b, t));
+};
+const norm = v => mul(v, 1 / (Math.hypot(...v) || 1));
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0]
+];
+const jit = k => [rnd(-k, k), rnd(-k, k), rnd(-k, k)];
+const NONE = [0, 0, 0];
+
+const PALETTES = {
+  stargazer: {
+    base: [0.38, 0.01, 0.11], mid: [0.88, 0.05, 0.36], tip: [1.0, 0.42, 0.66],
+    rim: [1.0, 0.95, 0.98], throat: [0.62, 0.78, 0.14], midrib: [1.0, 0.72, 0.58],
+    speckle: [0.18, 0.0, 0.04], hair: [1.0, 0.88, 0.94], vein: [1.0, 0.65, 0.78],
+    filament: [0.98, 0.86, 0.18], anther: [0.38, 0.09, 0.02], pollen: [1.0, 0.85, 0.35],
+    leaf: [0.03, 0.22, 0.08], stem: [0.12, 0.34, 0.09], budBase: [0.35, 0.52, 0.09],
+    budTip: [0.96, 0.55, 0.72], back: [0.75, 0.68, 0.78]
+  },
+  tiger: {
+    base: [0.42, 0.06, 0.01], mid: [0.95, 0.34, 0.03], tip: [1.0, 0.72, 0.12],
+    rim: [1.0, 0.92, 0.65], throat: [0.48, 0.65, 0.08], midrib: [1.0, 0.85, 0.35],
+    speckle: [0.16, 0.03, 0.01], hair: [1.0, 0.86, 0.55], vein: [0.98, 0.52, 0.15],
+    filament: [0.95, 0.55, 0.12], anther: [0.32, 0.06, 0.01], pollen: [1.0, 0.78, 0.22],
+    leaf: [0.04, 0.22, 0.06], stem: [0.14, 0.32, 0.08], budBase: [0.38, 0.52, 0.08],
+    budTip: [0.98, 0.62, 0.14], back: [0.82, 0.72, 0.62]
+  },
+  moonlight: {
+    base: [0.32, 0.44, 0.38], mid: [0.78, 0.84, 0.90], tip: [0.95, 0.97, 1.0],
+    rim: [1.0, 1.0, 1.0], throat: [0.58, 0.78, 0.26], midrib: [0.88, 0.96, 0.85],
+    speckle: [0.45, 0.55, 0.42], hair: [0.92, 0.96, 1.0], vein: [0.72, 0.82, 0.92],
+    filament: [0.85, 0.92, 0.55], anther: [0.65, 0.42, 0.12], pollen: [0.95, 0.98, 0.82],
+    leaf: [0.04, 0.20, 0.14], stem: [0.12, 0.30, 0.18], budBase: [0.36, 0.54, 0.24],
+    budTip: [0.92, 0.96, 0.98], back: [0.68, 0.76, 0.86]
+  },
+  biolum: {
+    base: [0.08, 0.04, 0.34], mid: [0.12, 0.52, 0.95], tip: [0.22, 0.96, 0.92],
+    rim: [0.85, 1.0, 1.0], throat: [0.45, 0.18, 0.88], midrib: [0.65, 0.95, 1.0],
+    speckle: [0.85, 0.25, 0.95], hair: [0.45, 0.95, 1.0], vein: [0.35, 0.65, 1.0],
+    filament: [0.35, 0.98, 0.85], anther: [0.88, 0.25, 0.78], pollen: [0.35, 1.0, 0.95],
+    leaf: [0.02, 0.14, 0.22], stem: [0.05, 0.24, 0.32], budBase: [0.18, 0.25, 0.55],
+    budTip: [0.25, 0.92, 0.95], back: [0.45, 0.62, 0.88]
+  }
+};
+
+let currentPaletteName = 'stargazer';
+let BACK = [], SOLID = [], HAIR = [], DEW = [], POLLEN = [];
+
+const put = (arr, p, c, a = 1, s = 0.013, n = NONE, meta = 0) => {
+  arr.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], a, s, meta);
+};
+
+const line = (arr, p, q, c, a, b = 0, n = NONE, meta = 0) => {
+  put(arr, p, c, a, 0, n, meta);
+  put(arr, q, c, b, 0, n, meta);
+};
+
+function tube(a, b, c, r, col, count, phase = 0) {
+  for (let i = 0; i < count; i++) {
+    const t = Math.random(), u = 1 - t;
+    const p = add(mul(a, u * u), mul(b, 2 * u * t), mul(c, t * t));
+    const d = norm(jit(1));
+    put(SOLID, add(p, mul(d, r)), col, 1, 0.011, d, phase);
+  }
+}
+
+function blob(p, axis, len, r, col, count, phase = 0) {
+  for (let i = 0; i < count; i++) {
+    const d = norm(jit(1));
+    put(SOLID, add(p, mul(d, r), mul(axis, rnd(-len, len))), col, 1, 0.013, d, phase);
+  }
+}
+
+function lily(C, axis, L, spin, pal, phaseOffset) {
+  const Z = norm(axis);
+  const X = norm(cross([0, 1, 0], Z));
+  const Y = cross(Z, X);
+
+  tube([0.05, -1.95, -0.6], add(C, mul(Z, -0.75)), C, 0.022, pal.stem, 1700, phaseOffset);
+
+  for (let k = 0; k < 6; k++) {
+    const a = spin + k * TAU / 6;
+    const W = (k % 2 ? 0.24 : 0.33) * L;
+    const len = L * rnd(0.93, 1.06);
+    const R = add(mul(X, Math.cos(a)), mul(Y, Math.sin(a)));
+    const S = add(mul(X, -Math.sin(a)), mul(Y, Math.cos(a)));
+    const width = u => W * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.85))), 0.85);
+
+    const P = (u, v) => add(
+      C,
+      mul(R, u * len),
+      mul(S, v * width(u)),
+      mul(Z, len * (0.68 * u - 0.62 * u * u * u + (k % 2 ? 0.022 : 0))
+           + width(u) * 0.36 * v * v
+           + 0.02 * len * Math.sin(u * 24) * v * v * v * v)
+    );
+
+    const N = (u, v) => {
+      const du = add(P(u + 0.01, v), mul(P(u - 0.01, v), -1));
+      const dv = add(P(u, v + 0.03), mul(P(u, v - 0.03), -1));
+      return norm(cross(du, dv));
+    };
+
+    const color = (u, v) => {
+      let c = mix(pal.base, pal.mid, u * 2.1);
+      c = mix(c, pal.tip, (u - 0.45) * 1.8 + (Math.abs(v) - 0.45));
+      c = mix(c, pal.rim, (Math.abs(v) - 0.72) * 3.8);
+      c = mix(c, pal.throat, (0.19 - u) * 7.0);
+      if (Math.abs(v) < 0.065 && u < 0.82) c = mix(c, pal.midrib, 0.48 * (1 - u));
+      return c;
+    };
+
+    for (let i = 0; i < 5200; i++) {
+      const u = rnd(0.01, 0.99), v = rnd(-1, 1);
+      put(SOLID, P(u, v), mul(color(u, v), rnd(0.84, 1.16)), 1, 0.014, N(u, v), phaseOffset);
+    }
+
+    for (let i = 0; i < 75; i++) {
+      const u = rnd(0.12, 0.62), v = rnd(-0.65, 0.65), n = N(u, v);
+      const side = (n[0] * Z[0] + n[1] * Z[1] + n[2] * Z[2]) < 0 ? -1 : 1;
+      put(SOLID, add(P(u, v), mul(n, 0.009 * side)), pal.speckle, 1, rnd(0.013, 0.024), n, phaseOffset);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const u = rnd(0.25, 0.85), v = rnd(-0.6, 0.6), n = N(u, v);
+      const side = (n[0] * Z[0] + n[1] * Z[1] + n[2] * Z[2]) < 0 ? -1 : 1;
+      const dropPos = add(P(u, v), mul(n, 0.014 * side));
+      put(DEW, dropPos, [0.95, 0.98, 1.0], 0.92, rnd(0.024, 0.038), n, phaseOffset);
+    }
+
+    for (let i = 0; i < 850; i++) {
+      const u = rnd(0.08, 1), s = Math.random() < 0.5 ? -1 : 1, p = P(u, s * rnd(0.9, 1));
+      const d = add(mul(S, s * rnd(0.02, 0.075)), mul(R, rnd(0, 0.04)), jit(0.02));
+      line(HAIR, p, add(p, d), pal.hair, 0.52, 0, NONE, phaseOffset);
+    }
+
+    for (let j = -4; j <= 4; j++) {
+      for (let i = 2; i < 30; i++) {
+        const u = i / 32, v = j / 5.5;
+        line(HAIR, add(P(u, v), mul(Z, 0.008)), add(P(u + 1 / 32, v), mul(Z, 0.008)), pal.vein, 0.28, 0.28, NONE, phaseOffset);
+      }
+    }
+  }
+
+  for (let k = 0; k < 6; k++) {
+    const a = spin + 0.5 + k * TAU / 6;
+    const R = add(mul(X, Math.cos(a)), mul(Y, Math.sin(a)));
+    const mid = add(C, mul(Z, L * 0.55), mul(R, L * 0.1));
+    const end = add(C, mul(Z, L * rnd(0.6, 0.75)), mul(R, L * rnd(0.34, 0.46)));
+    tube(C, mid, end, 0.007, pal.filament, 420, phaseOffset);
+    blob(end, norm(cross(R, Z)), 0.042, 0.017, pal.anther, 220, phaseOffset);
+  }
+
+  const tip = add(C, mul(Z, L * 0.85), mul(Y, L * 0.28));
+  tube(C, add(C, mul(Z, L * 0.6)), tip, 0.012, pal.throat, 750, phaseOffset);
+  blob(tip, Z, 0.007, 0.032, pal.filament, 280, phaseOffset);
+}
+
+function leaf(base, end, w, pal, phaseOffset) {
+  const d = add(end, mul(base, -1)), s = norm(cross(d, [0, 0, 1]));
+  const P = (u, v) => add(
+    base,
+    mul(d, u),
+    mul(s, v * w * Math.sin(Math.PI * u)),
+    [0, 0, 0.18 * Math.sin(Math.PI * u) + 0.06 * v * v]
+  );
+
+  for (let i = 0; i < 3000; i++) {
+    const u = Math.random(), v = rnd(-1, 1);
+    const vein = Math.abs(Math.sin(v * 11)) < 0.18 ? 1.85 : 1.0;
+    put(SOLID, P(u, v), mul(pal.leaf, vein * rnd(0.75, 1.25)), 1, 0.015, norm([v * 0.5, 0.3, 1]), phaseOffset);
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const u = rnd(0.2, 0.85), v = rnd(-0.5, 0.5);
+    put(DEW, add(P(u, v), [0, 0, 0.015]), [0.9, 0.98, 1.0], 0.88, rnd(0.022, 0.035), [0, 0, 1], phaseOffset);
+  }
+}
+
+function bud(base, tip, pal, phaseOffset) {
+  const d = add(tip, mul(base, -1));
+  for (let i = 0; i < 3200; i++) {
+    const u = Math.random(), a = rnd(0, TAU), r = 0.125 * Math.sin(Math.PI * Math.pow(u, 0.8));
+    const n = [Math.cos(a), 0, Math.sin(a)];
+    const c = mix(pal.budBase, pal.budTip, u + 0.2 * Math.sin(a * 6));
+    put(SOLID, add(base, mul(d, u), mul(n, r)), c, 1, 0.013, n, phaseOffset);
+  }
+  tube([0.05, -1.95, -0.6], [0.4, 0, -0.8], base, 0.018, pal.stem, 1400, phaseOffset);
+}
+
+function buildPollen(pal) {
+  POLLEN = [];
+  for (let i = 0; i < 420; i++) {
+    const p = [rnd(-1.8, 1.8), rnd(-1.7, 1.7), rnd(-1.2, 1.4)];
+    const seed = rnd(0, 100);
+    const size = rnd(0.014, 0.034);
+    const alpha = rnd(0.35, 0.9);
+    put(POLLEN, p, pal.pollen, alpha, size, NONE, seed);
+  }
+}
+
+let backBuf, solidBuf, hairBuf, dewBuf, pollenBuf;
+
+const makeBuf = (data, existingBuf = null) => {
+  const b = existingBuf || gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  return { b, count: data.length / 12 };
+};
+
+function buildScene(paletteKey) {
+  const pal = PALETTES[paletteKey];
+  BACK = []; SOLID = []; HAIR = []; DEW = [];
+
+  lily([ 0.15,  0.30,  0.25], [-0.15,  0.10, 1.0], 0.86, 0.3, pal, 0.0);
+  lily([-0.62,  0.92, -0.15], [-0.55,  0.35, 0.75], 0.66, 0.9, pal, 1.7);
+  lily([-0.42, -0.78,  0.20], [-0.35, -0.30, 0.85], 0.75, 0.1, pal, 3.1);
+  lily([ 0.72, -0.62, -0.05], [ 0.55, -0.20, 0.80], 0.68, 0.6, pal, 4.5);
+
+  bud([0.55, 0.92, -0.1], [0.72, 1.55, 0.0], pal, 2.3);
+
+  [
+    [-1.35,  0.20], [-1.20, -0.90], [-0.75, -1.60],
+    [ 0.20, -1.70], [ 1.10, -1.30], [ 1.40, -0.10],
+    [ 1.20,  0.80], [-0.10,  1.45], [-1.30,  1.25]
+  ].forEach(([x, y], idx) => {
+    leaf([x * 0.15, y * 0.15 - 0.2, -0.7], [x, y, -0.55], 0.21, pal, idx * 0.7);
+  });
+
+  for (let i = 0; i < 1200; i++) {
+    const y = rnd(-1.3, 1.1), x = rnd(-0.9, 0.9) * rnd(0.3, 1), l = rnd(0.18, 0.6);
+    line(BACK, [x - l, y, -0.55], [x, y, -0.55], pal.back, 0, 0.2, NONE, 0);
+    line(BACK, [x, y, -0.55], [x + l, y, -0.55], pal.back, 0.2, 0, NONE, 0);
+  }
+
+  buildPollen(pal);
+
+  backBuf = makeBuf(BACK, backBuf && backBuf.b);
+  solidBuf = makeBuf(SOLID, solidBuf && solidBuf.b);
+  hairBuf = makeBuf(HAIR, hairBuf && hairBuf.b);
+  dewBuf = makeBuf(DEW, dewBuf && dewBuf.b);
+  pollenBuf = makeBuf(POLLEN, pollenBuf && pollenBuf.b);
+}
+
+const VS = `
+attribute vec3 p, n;
+attribute vec4 c;
+attribute float s, meta;
+
+uniform float t, asp, H;
+uniform float uYaw, uPitch, uZoom;
+uniform float uWind, uGlow, uBurst;
+uniform vec2 uPointer;
+uniform int uPass;
+
+varying vec4 vc;
+varying float vPass;
+varying float vDepthFade;
+
+mat3 rotY(float a) {
+  float ca = cos(a), sa = sin(a);
+  return mat3(ca, 0.0, -sa, 0.0, 1.0, 0.0, sa, 0.0, ca);
+}
+
+mat3 rotX(float a) {
+  float ca = cos(a), sa = sin(a);
+  return mat3(1.0, 0.0, 0.0, 0.0, ca, sa, 0.0, -sa, ca);
+}
+
+void main() {
+  vec3 q = p;
+  float hFactor = clamp((p.y + 1.9) * 0.35, 0.0, 1.4);
+
+  if (uPass == 4) {
+    float seed = meta;
+    q.x += sin(t * 0.45 + seed) * 0.28 + cos(t * 0.22 + seed * 1.7) * 0.14;
+    q.y += mod(t * 0.09 + seed * 0.37, 3.4) - 1.7;
+    q.z += cos(t * 0.38 + seed * 1.3) * 0.28;
+
+    vec3 radial = normalize(q + vec3(0.001));
+    q += radial * uBurst * (0.45 + 0.4 * sin(seed));
+    q.x += uPointer.x * 0.22 * uWind;
+    q.y += uPointer.y * 0.15 * uWind;
+  } else {
+    q *= (1.0 + 0.014 * sin(t * 1.4 + meta));
+    float windWave = sin(t * 0.95 + p.y * 1.3 + meta * 0.5) * 0.016 * uWind;
+    float gust = (uPointer.x * 0.065 + sin(t * 2.2 - p.y * 1.8) * uBurst * 0.055) * uWind;
+    q.x += (windWave + gust) * hFactor;
+    q.z += (sin(t * 0.75 + p.x * 2.0 + meta) * 0.032 + uPointer.y * 0.04 * uWind) * hFactor;
+  }
+
+  mat3 camRot = rotX(uPitch) * rotY(uYaw);
+  q = camRot * q;
+
+  float lit = 1.0;
+  vec3 specAdd = vec3(0.0);
+
+  if (dot(n, n) > 0.2) {
+    vec3 wn = normalize(camRot * n);
+    vec3 keyDir = normalize(vec3(-0.35, 0.62, 0.72));
+    vec3 fillDir = normalize(vec3(0.55, -0.35, 0.45));
+    vec3 viewDir = vec3(0.0, 0.0, 1.0);
+
+    float diff = abs(dot(wn, keyDir));
+    float fill = max(0.0, dot(wn, fillDir)) * 0.28;
+    float rim = pow(1.0 - abs(dot(wn, viewDir)), 2.4) * 0.42;
+
+    vec3 halfVec = normalize(keyDir + viewDir);
+    float specPower = (uPass == 3) ? 32.0 : 12.0;
+    float specStrength = (uPass == 3) ? 1.15 : 0.18;
+    float spec = pow(max(0.0, abs(dot(wn, halfVec))), specPower) * specStrength;
+
+    lit = 0.46 + 0.68 * diff + fill + rim;
+    specAdd = vec3(spec);
+  }
+
+  float w = (5.2 / uZoom) - q.z;
+  w = max(1.2, w);
+  float f = min(5.0 / 1.75, 5.0 * asp / 1.45);
+
+  gl_Position = vec4(q.x * f / asp, q.y * f, -q.z * 0.22 * w, w);
+
+  float glowScale = (uPass == 1 || uPass == 3 || uPass == 4) ? mix(0.85, 1.35, (uGlow - 0.5) / 1.5) : 1.0;
+  gl_PointSize = max(1.2, s * f * H * 0.52 * glowScale / w);
+
+  vDepthFade = clamp(1.18 - (-q.z * 0.22), 0.45, 1.08);
+  vPass = float(uPass);
+
+  float pulse = (uPass == 4) ? (0.65 + 0.35 * sin(t * 2.4 + meta * 3.0)) : 1.0;
+  vec3 finalCol = (c.rgb * lit + specAdd) * vDepthFade * (0.72 + 0.28 * uGlow);
+  vc = vec4(finalCol, c.a * pulse);
+}
+`;
+
+const FS = `
+precision mediump float;
+
+varying vec4 vc;
+varying float vPass;
+varying float vDepthFade;
+
+void main() {
+  int pass = int(vPass + 0.5);
+
+  if (pass == 0 || pass == 2) {
+    gl_FragColor = vc;
+    return;
+  }
+
+  vec2 uv = gl_PointCoord - 0.5;
+  float dist = length(uv) * 2.0;
+  if (dist > 1.0) discard;
+
+  if (pass == 1) {
+    float core = smoothstep(1.0, 0.28, dist);
+    float halo = exp(-dist * dist * 2.6) * 0.35;
+    float alpha = clamp(core + halo, 0.0, 1.0) * vc.a;
+    gl_FragColor = vec4(vc.rgb * (0.85 + 0.25 * core), alpha);
+  } else if (pass == 3) {
+    float body = smoothstep(1.0, 0.65, dist);
+    float glint = smoothstep(0.45, 0.0, length(uv - vec2(-0.14, -0.14)) * 2.0);
+    gl_FragColor = vec4(vc.rgb + vec3(glint * 0.65), body * vc.a);
+  } else {
+    float glow = exp(-dist * dist * 3.8);
+    gl_FragColor = vec4(vc.rgb * (1.0 + glow * 0.6), glow * vc.a);
+  }
+}
+`;
+
+const prog = gl.createProgram();
+[[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(([type, src]) => {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  gl.attachShader(prog, sh);
+});
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const ATTR = [
+  ['p', 3, 0], ['n', 3, 3], ['c', 4, 6], ['s', 1, 10], ['meta', 1, 11]
+].map(([name, size, off]) => [gl.getAttribLocation(prog, name), size, off]);
+
+const U = name => gl.getUniformLocation(prog, name);
+const uT = U('t'), uA = U('asp'), uH = U('H');
+const uYaw = U('uYaw'), uPitch = U('uPitch'), uZoom = U('uZoom');
+const uWind = U('uWind'), uGlow = U('uGlow'), uBurst = U('uBurst');
+const uPointer = U('uPointer'), uPass = U('uPass');
+
+buildScene(currentPaletteName);
+
+function draw(buf, mode, passId, writeDepth) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf.b);
+  ATTR.forEach(([loc, size, off]) => {
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 48, off * 4);
+  });
+  gl.uniform1i(uPass, passId);
+  gl.depthMask(writeDepth);
+  gl.drawArrays(mode, 0, buf.count);
+}
+
+const state = {
+  yaw: 0, pitch: 0.05, targetYaw: 0, targetPitch: 0.05,
+  zoom: 1.0, targetZoom: 1.0, wind: 1.0, glow: 1.15,
+  rotSpeed: 0.6, burst: 0.0,
+  pointerX: 0, pointerY: 0, smoothPointerX: 0, smoothPointerY: 0,
+  isDragging: false, dragMoved: false, lastX: 0, lastY: 0, pinchDist: 0
+};
+
+cv.addEventListener('pointerdown', e => {
+  state.isDragging = true;
+  state.dragMoved = false;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  cv.setPointerCapture(e.pointerId);
+});
+
+cv.addEventListener('pointermove', e => {
+  state.pointerX = (e.clientX / innerWidth) * 2 - 1;
+  state.pointerY = -((e.clientY / innerHeight) * 2 - 1);
+
+  if (typeof updateButterflyHover === 'function') {
+    updateButterflyHover(e.clientX, e.clientY);
+  }
+
+  if (!state.isDragging) return;
+  const dx = e.clientX - state.lastX;
+  const dy = e.clientY - state.lastY;
+  if (Math.hypot(dx, dy) > 3) state.dragMoved = true;
+
+  state.targetYaw += dx * 0.0065;
+  state.targetPitch = Math.max(-1.1, Math.min(1.1, state.targetPitch + dy * 0.0055));
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+});
+
+cv.addEventListener('pointerup', e => {
+  if (!state.dragMoved) {
+    const hitIdx = typeof findButterflyAtPoint === 'function' ? findButterflyAtPoint(e.clientX, e.clientY) : -1;
+    if (hitIdx !== -1) {
+      openMemoryLightbox(hitIdx);
+    } else {
+      state.burst = Math.min(1.8, state.burst + 0.85);
+      if (typeof scatterButterflies === 'function') {
+        scatterButterflies(e.clientX, e.clientY, 1.0);
+      }
+    }
+  }
+  state.isDragging = false;
+  try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+});
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.92 : 1.08;
+  state.targetZoom = Math.max(0.55, Math.min(2.4, state.targetZoom * factor));
+}, { passive: false });
+
+cv.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    state.pinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+  }
+}, { passive: true });
+
+cv.addEventListener('touchmove', e => {
+  if (e.touches.length === 2) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    if (state.pinchDist > 0) {
+      const scale = dist / state.pinchDist;
+      state.targetZoom = Math.max(0.55, Math.min(2.4, state.targetZoom * scale));
+    }
+    state.pinchDist = dist;
+  }
+}, { passive: true });
+
+// Bottom Dock Controls
+const paletteBtns = document.querySelectorAll('.palette-btn');
+paletteBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    paletteBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPaletteName = btn.dataset.palette;
+    buildScene(currentPaletteName);
+    state.burst = Math.min(1.5, state.burst + 0.5);
+  });
+});
+
+document.getElementById('windSlider').addEventListener('input', e => {
+  state.wind = parseFloat(e.target.value);
+  document.getElementById('windVal').textContent = state.wind.toFixed(2) + 'x';
+});
+
+document.getElementById('glowSlider').addEventListener('input', e => {
+  state.glow = parseFloat(e.target.value);
+  document.getElementById('glowVal').textContent = state.glow.toFixed(2) + 'x';
+});
+
+document.getElementById('rotSlider').addEventListener('input', e => {
+  state.rotSpeed = parseFloat(e.target.value);
+  document.getElementById('rotVal').textContent = state.rotSpeed.toFixed(2) + 'x';
+});
+
+document.getElementById('burstBtn').addEventListener('click', () => {
+  state.burst = Math.min(2.0, state.burst + 1.15);
+  if (typeof scatterButterflies === 'function') {
+    scatterButterflies(innerWidth * 0.5, innerHeight * 0.48, 1.35);
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.targetYaw = 0;
+  state.targetPitch = 0.05;
+  state.targetZoom = 1.0;
+});
+
+const glassPanel = document.getElementById('glassPanel');
+const chevronIcon = document.getElementById('chevronIcon');
+document.getElementById('collapseBtn').addEventListener('click', () => {
+  glassPanel.classList.toggle('collapsed');
+  chevronIcon.style.transform = glassPanel.classList.contains('collapsed') ? 'rotate(180deg)' : 'rotate(0deg)';
+});
+
+// Pure Art Mode Toggle
+const controlsWrapper = document.getElementById('controlsWrapper');
+const topBar = document.getElementById('topBar');
+const artModeLabel = document.getElementById('artModeLabel');
+const coverOverlay = document.getElementById('coverOverlay');
+const vaultOverlay = document.getElementById('vaultOverlay');
+let artMode = false;
+
+function toggleArtMode() {
+  artMode = !artMode;
+  controlsWrapper.classList.toggle('hidden-art-mode', artMode);
+  topBar.classList.toggle('hidden-art-mode', artMode);
+  if (artMode) {
+    coverOverlay.classList.add('hidden-cover');
+    vaultOverlay.classList.add('vault-closed');
+  } else {
+    if (isVaultOpen) {
+      vaultOverlay.classList.remove('vault-closed');
+    } else {
+      coverOverlay.classList.remove('hidden-cover');
+    }
+  }
+  artModeLabel.textContent = artMode ? 'Show UI' : 'Hide UI';
+}
+
+document.getElementById('artModeBtn').addEventListener('click', toggleArtMode);
+window.addEventListener('keydown', e => {
+  const lightboxOpen = !document.getElementById('memoryLightbox').classList.contains('hidden');
+  if (lightboxOpen) {
+    if (e.key === 'Escape') closeMemoryLightbox();
+    if (e.key === 'ArrowLeft') stepMemoryLightbox(-1);
+    if (e.key === 'ArrowRight') stepMemoryLightbox(1);
+    return;
+  }
+  if (e.key.toLowerCase() === 'h' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    toggleArtMode();
+  }
+});
+
+// Responsive WebGL Render Loop
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * d;
+  cv.height = innerHeight * d;
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize);
+resize();
+
+gl.clearColor(0.012, 0.012, 0.018, 1.0);
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+let lastTime = performance.now();
+
+function frame(ms) {
+  const dt = Math.min(0.05, (ms - lastTime) * 0.001);
+  lastTime = ms;
+  const t = ms * 0.001;
+
+  if (!state.isDragging) {
+    state.targetYaw += Math.cos(t * 0.32) * 0.0018 * state.rotSpeed;
+  }
+
+  const damp = 1 - Math.exp(-8.5 * dt);
+  state.yaw += (state.targetYaw - state.yaw) * damp;
+  state.pitch += (state.targetPitch - state.pitch) * damp;
+  state.zoom += (state.targetZoom - state.zoom) * damp;
+  state.smoothPointerX += (state.pointerX - state.smoothPointerX) * damp;
+  state.smoothPointerY += (state.pointerY - state.smoothPointerY) * damp;
+  state.burst *= Math.exp(-1.9 * dt);
+
+  const effectiveYaw = state.yaw + state.smoothPointerX * 0.14;
+  const effectivePitch = state.pitch - state.smoothPointerY * 0.11;
+
+  gl.depthMask(true);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.uniform1f(uT, t);
+  gl.uniform1f(uA, cv.width / cv.height);
+  gl.uniform1f(uH, cv.height);
+  gl.uniform1f(uYaw, effectiveYaw);
+  gl.uniform1f(uPitch, effectivePitch);
+  gl.uniform1f(uZoom, state.zoom);
+  gl.uniform1f(uWind, state.wind);
+  gl.uniform1f(uGlow, state.glow);
+  gl.uniform1f(uBurst, state.burst);
+  gl.uniform2f(uPointer, state.smoothPointerX, state.smoothPointerY);
+
+  draw(backBuf, gl.LINES, 0, false);
+  draw(solidBuf, gl.POINTS, 1, true);
+  draw(hairBuf, gl.LINES, 2, false);
+  draw(dewBuf, gl.POINTS, 3, false);
+
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  draw(pollenBuf, gl.POINTS, 4, false);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  requestAnimationFrame(frame);
+}
+
+// ============================================================================
+// PART 2: MIDNIGHT BLOOM KEEPSAKE VAULT, VOICE NOTES, MOMENTS & STUDIO
+// ============================================================================
+const WAVE_BARS = [30, 62, 44, 86, 98, 52, 38, 76, 100, 64, 46, 88, 72, 40, 94, 58, 36, 80, 95, 50, 68, 84, 44, 72];
+
+const keepsakeState = {
+  herName: "የኔ ቅምጥል",
+  coverSubtitle: "Drag to orbit the lilies in 3D, or unwrap the keepsake I made just for you.",
+  letterParagraphs: [
+    "Out of all the moments that made 2026 bright, having you in my corner was easily my favorite part.",
+    "You have a rare way of making ordinary days feel lighter, calmer, and full of genuine laughter. Just like these blooming lilies, your presence brings warmth wherever you go.",
+    "May this Christmas bring you peace, joy, and every beautiful thing your heart wishes for. Happy Holidays, የኔ ቅምጥል!"
+  ],
+  signOff: "— Always cheering for you ✨",
+  sparkles: 0,
+  voiceNotes: [
+    {
+      id: "chime-1",
+      title: "Midnight Music Box • Silent Night",
+      isDemo: true,
+      melody: "silentNight",
+      duration: 10,
+      url: null
+    },
+    {
+      id: "chime-2",
+      title: "Golden Lilies • Winter Lullaby",
+      isDemo: true,
+      melody: "lullaby",
+      duration: 9,
+      url: null
+    }
+  ],
+  moments: [
+    {
+      id: "moment-quote",
+      type: "quote",
+      caption: "Here’s to every late-night laugh, coffee run, and unforgettable memory we shared in 2026 — and all the bright chapters ahead.",
+      url: null
+    },
+    {
+      id: "moment-art-1",
+      type: "image",
+      caption: "Midnight Bloom — lilies blooming even in winter.",
+      url: BUILTIN_ART.midnightBloom
+    },
+    {
+      id: "moment-art-2",
+      type: "image",
+      caption: "Golden Hour — warm holiday lights and the easiest laughs.",
+      url: BUILTIN_ART.goldenHour
+    },
+    {
+      id: "moment-art-3",
+      type: "image",
+      caption: "Morning coffee runs and catching up like no time passed.",
+      url: BUILTIN_ART.coffeeRun
+    }
+  ],
+  butterflyMemories: [
+    { tag: "Golden Hour", date: "Dec 2026", caption: "Warm holiday lights and the easiest laughs of the year.", photo: BUILTIN_ART.goldenHour },
+    { tag: "Coffee Run", date: "Nov 2026", caption: "Morning espresso and catching up like no time passed.", photo: BUILTIN_ART.coffeeRun },
+    { tag: "Midnight Bloom", date: "Dec 2026", caption: "Lilies for የኔ ቅምጥል — blooming even in winter.", photo: BUILTIN_ART.midnightBloom },
+    { tag: "Inside Joke", date: "Oct 2026", caption: "Still smiling about that random story we couldn't stop repeating.", photo: BUILTIN_ART.insideJoke },
+    { tag: "Sunset Walk", date: "Sep 2026", caption: "Quiet skies and big plans for the season ahead.", photo: BUILTIN_ART.sunsetWalk },
+    { tag: "Playlist Twin", date: "Aug 2026", caption: "Songs that instantly remind me of your energy.", photo: BUILTIN_ART.playlistTwin },
+    { tag: "First Snow", date: "Dec 2026", caption: "Wishing you cozy evenings and peaceful mornings.", photo: BUILTIN_ART.firstSnow },
+    { tag: "Favorite Friend", date: "2026", caption: "Grateful for your kindness, honesty, and heart.", photo: BUILTIN_ART.favoriteFriend }
+  ]
+};
+
+const params = new URLSearchParams(window.location.search);
+if (params.get("her")) {
+  keepsakeState.herName = params.get("her").trim();
+}
+
+let isVaultOpen = false;
+let activeVaultTab = "letter";
+
+function toggleVault() {
+  if (isVaultOpen) {
+    closeVault();
+  } else {
+    openVault();
+  }
+}
+
+function openVault() {
+  isVaultOpen = true;
+  coverOverlay.classList.add("hidden-cover");
+  vaultOverlay.classList.remove("vault-closed");
+  document.getElementById("toggleGiftPillLabel").textContent = "Close Gift";
+
+  if (!glassPanel.classList.contains("collapsed")) {
+    glassPanel.classList.add("collapsed");
+    chevronIcon.style.transform = "rotate(180deg)";
+  }
+
+  state.burst = Math.min(2.0, state.burst + 1.25);
+  if (activeVaultTab === "letter") renderLetterContent();
+}
+
+function closeVault() {
+  isVaultOpen = false;
+  stopVaultAudio();
+  document.querySelectorAll(".moment-vid").forEach(v => v.pause());
+
+  vaultOverlay.classList.add("vault-closed");
+  if (!artMode) {
+    coverOverlay.classList.remove("hidden-cover");
+  }
+  document.getElementById("toggleGiftPillLabel").textContent = "Open Gift";
+}
+
+function switchVaultTab(tab) {
+  activeVaultTab = tab;
+  ["letter", "voice", "moments"].forEach(t => {
+    const btn = document.getElementById(`vTab-${t}`);
+    const panel = document.getElementById(`vPanel-${t}`);
+    if (t === tab) {
+      btn.className = "py-2 px-2 rounded-xl text-xs font-semibold transition bg-[#f5d076]/20 text-[#f5d076] border border-[#f5d076]/35 cursor-pointer";
+      panel.classList.remove("hidden");
+    } else {
+      btn.className = "py-2 px-2 rounded-xl text-xs font-medium transition text-stone-300 hover:text-white border border-transparent cursor-pointer";
+      panel.classList.add("hidden");
+    }
+  });
+
+  if (tab !== "voice") stopVaultAudio();
+  if (tab !== "moments") document.querySelectorAll(".moment-vid").forEach(v => v.pause());
+
+  if (tab === "letter") renderLetterContent();
+  if (tab === "voice") renderVoicePlaylist();
+  if (tab === "moments") renderMomentsGallery();
+}
+
+// TAB 1: LETTER + SPARKLE BURST
+function renderLetterContent() {
+  const box = document.getElementById("letterParagraphsBox");
+  document.getElementById("letterSignOffDisplay").textContent = keepsakeState.signOff;
+  box.innerHTML = "";
+  keepsakeState.letterParagraphs.forEach((txt, idx) => {
+    const p = document.createElement("p");
+    p.className = "letter-para";
+    p.style.animationDelay = `${idx * 0.4}s`;
+    p.textContent = txt;
+    box.appendChild(p);
+  });
+}
+
+function sendSparkleBurst() {
+  keepsakeState.sparkles += 1;
+  document.getElementById("sparkleCountBadge").textContent = keepsakeState.sparkles;
+  state.burst = Math.min(2.2, state.burst + 1.45);
+  if (typeof scatterButterflies === 'function') {
+    scatterButterflies(innerWidth * 0.5, innerHeight * 0.46, 1.5);
+  }
+  playMusicBoxNote(880);
+}
+
+// TAB 2: VOICE PLAYLIST & WEB AUDIO CHIMES
+let currentVoiceId = null;
+let voicePlaying = false;
+let chimeTimer = null;
+let chimeElapsed = 0;
+let audioContext = null;
+const vaultAudio = document.getElementById("vaultAudioEl");
+
+function renderVoicePlaylist() {
+  const box = document.getElementById("voicePlaylistBox");
+  const count = keepsakeState.voiceNotes.length;
+  document.getElementById("voiceCountLabel").textContent = count === 1 ? "1 Track" : `${count} Tracks`;
+
+  if (count === 0) {
+    box.innerHTML = `
+      <div class="text-center py-6 px-4 rounded-2xl bg-white/[0.04] border border-white/10">
+        <p class="text-xs text-stone-300">No voice notes added yet.</p>
+        <button onclick="openPersonalizeModal()" class="mt-2 text-xs text-[#f5d076] underline cursor-pointer">Upload voice notes</button>
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = keepsakeState.voiceNotes.map((track, idx) => {
+    const active = currentVoiceId === track.id && voicePlaying;
+    const bars = WAVE_BARS.map((h, i) => `
+      <div class="vbar-${track.id} flex-1 rounded-full bg-stone-500/40 transition-colors ${active ? "wave-active" : ""}" style="height:${h}%;animation-delay:${(i % 6) * 0.1}s"></div>
+    `).join("");
+
+    return `
+      <div class="rounded-2xl bg-gradient-to-br from-[#f5d076]/10 via-white/[0.04] to-pink-500/10 border ${active ? "border-[#f5d076]/60" : "border-white/10"} p-3 transition">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f5d076]/20 text-[#f5d076]">0${idx + 1}</span>
+            <h4 class="text-xs font-semibold text-white truncate">${escapeHtml(track.title)}</h4>
+          </div>
+          <span class="text-[10px] text-stone-400 shrink-0 ml-2">${track.isDemo ? "Music Box" : "Voice"}</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="toggleVoiceNote('${track.id}')" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#f5d076] to-[#f472b6] text-[#050508] flex items-center justify-center shrink-0 shadow cursor-pointer">
+            ${active
+              ? `<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+              : `<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" style="margin-left:2px"><path d="M8 5v14l11-7z"/></svg>`
+            }
+          </button>
+
+          <div class="flex-1 space-y-1">
+            <div class="h-6 flex items-center justify-between gap-[2px] cursor-pointer" onclick="scrubVoiceNote(event, '${track.id}')">
+              ${bars}
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-stone-300">
+              <span id="vcur-${track.id}">0:00</span>
+              <span id="vtot-${track.id}">${fmtTime(track.duration)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleVoiceNote(id) {
+  if (currentVoiceId === id && voicePlaying) {
+    stopVaultAudio();
+    renderVoicePlaylist();
+    return;
+  }
+
+  stopVaultAudio();
+  const track = keepsakeState.voiceNotes.find(t => t.id === id);
+  if (!track) return;
+
+  currentVoiceId = id;
+  voicePlaying = true;
+  renderVoicePlaylist();
+
+  if (!track.isDemo && track.url) {
+    vaultAudio.src = track.url;
+    vaultAudio.play().catch(() => {});
+  } else {
+    chimeElapsed = 0;
+    playHolidayMelody(track.melody);
+    chimeTimer = setInterval(() => {
+      chimeElapsed += 0.2;
+      if (chimeElapsed >= track.duration) {
+        stopVaultAudio();
+        renderVoicePlaylist();
+        return;
+      }
+      updateWaveProgress(track.id, chimeElapsed / track.duration, chimeElapsed, track.duration);
+    }, 200);
+  }
+}
+
+function stopVaultAudio() {
+  voicePlaying = false;
+  vaultAudio.pause();
+  if (chimeTimer) {
+    clearInterval(chimeTimer);
+    chimeTimer = null;
+  }
+}
+
+vaultAudio.addEventListener("timeupdate", () => {
+  if (currentVoiceId && vaultAudio.duration) {
+    updateWaveProgress(currentVoiceId, vaultAudio.currentTime / vaultAudio.duration, vaultAudio.currentTime, vaultAudio.duration);
+  }
+});
+
+vaultAudio.addEventListener("ended", () => {
+  stopVaultAudio();
+  renderVoicePlaylist();
+});
+
+function updateWaveProgress(id, ratio, cur, tot) {
+  const bars = document.querySelectorAll(`.vbar-${id}`);
+  const filled = Math.floor(ratio * bars.length);
+  bars.forEach((b, i) => {
+    b.classList.toggle("bg-[#f5d076]", i <= filled);
+    b.classList.toggle("bg-stone-500/40", i > filled);
+  });
+  const cEl = document.getElementById(`vcur-${id}`);
+  const tEl = document.getElementById(`vtot-${id}`);
+  if (cEl) cEl.textContent = fmtTime(cur);
+  if (tEl) tEl.textContent = fmtTime(tot);
+}
+
+function scrubVoiceNote(e, id) {
+  const track = keepsakeState.voiceNotes.find(t => t.id === id);
+  if (!track) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  if (currentVoiceId !== id || !voicePlaying) toggleVoiceNote(id);
+
+  if (!track.isDemo && vaultAudio.duration) {
+    vaultAudio.currentTime = ratio * vaultAudio.duration;
+  } else {
+    chimeElapsed = ratio * track.duration;
+    updateWaveProgress(id, ratio, chimeElapsed, track.duration);
+  }
+}
+
+function playHolidayMelody(type) {
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const silent = [
+      { f: 392.00, t: 0.0 }, { f: 440.00, t: 0.45 }, { f: 392.00, t: 0.7 }, { f: 329.63, t: 1.05 },
+      { f: 392.00, t: 1.8 }, { f: 440.00, t: 2.25 }, { f: 392.00, t: 2.5 }, { f: 329.63, t: 2.85 },
+      { f: 587.33, t: 3.6 }, { f: 587.33, t: 4.1 }, { f: 493.88, t: 4.55 },
+      { f: 523.25, t: 5.3 }, { f: 523.25, t: 5.8 }, { f: 392.00, t: 6.25 }
+    ];
+    const lullaby = [
+      { f: 523.25, t: 0.0 }, { f: 659.25, t: 0.35 }, { f: 783.99, t: 0.7 }, { f: 659.25, t: 1.05 },
+      { f: 880.00, t: 1.5 }, { f: 783.99, t: 1.95 }, { f: 659.25, t: 2.4 }, { f: 587.33, t: 2.9 },
+      { f: 659.25, t: 3.4 }, { f: 523.25, t: 3.9 }
+    ];
+    const seq = type === "lullaby" ? lullaby : silent;
+    const now = audioContext.currentTime;
+    seq.forEach(n => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.075, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + 0.9);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + 0.9);
+    });
+  } catch (_) {}
+}
+
+function playMusicBoxNote(freq) {
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const now = audioContext.currentTime;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } catch (_) {}
+}
+
+// TAB 3: MOMENTS GALLERY
+function renderMomentsGallery() {
+  const box = document.getElementById("momentsGalleryBox");
+  if (keepsakeState.moments.length === 0) {
+    box.innerHTML = `
+      <div class="text-center py-6 px-4 rounded-2xl bg-white/[0.04] border border-white/10">
+        <p class="text-xs text-stone-300">No photos or videos uploaded yet.</p>
+        <button onclick="openPersonalizeModal()" class="mt-2 text-xs text-[#f5d076] underline cursor-pointer">Upload photos & videos</button>
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = keepsakeState.moments.map(m => {
+    if (m.type === "quote") {
+      return `
+        <div class="rounded-2xl border border-[#f5d076]/25 bg-gradient-to-br from-[#1b1429]/80 via-[#0e0b16]/80 to-[#1f101d]/80 p-5 text-center space-y-2.5">
+          <div class="text-2xl">🌸</div>
+          <p class="font-editorial italic text-base sm:text-lg text-stone-100 leading-relaxed">“${escapeHtml(m.caption)}”</p>
+          <span class="block text-[10px] uppercase tracking-widest text-[#f5d076]/80">Winter 2026 • Keepsake</span>
+        </div>
+      `;
+    }
+    if (m.type === "image") {
+      return `
+        <figure class="rounded-2xl overflow-hidden bg-black/50 border border-white/15">
+          <img src="${m.url}" alt="${escapeHtml(m.caption)}" class="w-full max-h-64 object-cover">
+          <figcaption class="p-3 bg-white/[0.03] border-t border-white/10 font-editorial italic text-sm text-stone-100">
+            ${escapeHtml(m.caption)}
+          </figcaption>
+        </figure>
+      `;
+    }
+    return `
+      <div class="rounded-2xl overflow-hidden bg-black/60 border border-white/15">
+        <div class="aspect-video w-full bg-black flex items-center justify-center">
+          <video src="${m.url}" class="moment-vid w-full h-full object-contain" controls playsinline preload="metadata" onplay="pauseOtherMomentVideos(this)"></video>
+        </div>
+        <div class="p-3 bg-white/[0.03] border-t border-white/10 font-editorial italic text-sm text-stone-100">
+          ${escapeHtml(m.caption)}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function pauseOtherMomentVideos(active) {
+  document.querySelectorAll(".moment-vid").forEach(v => {
+    if (v !== active) v.pause();
+  });
+}
+
+// PERSONALIZE STUDIO MODAL
+function openPersonalizeModal() {
+  document.getElementById("studioNameInput").value = keepsakeState.herName;
+  document.getElementById("studioSubInput").value = keepsakeState.coverSubtitle;
+  document.getElementById("studioLetterInput").value = keepsakeState.letterParagraphs.join("\n\n");
+  document.getElementById("studioSignOffInput").value = keepsakeState.signOff;
+  renderStudioMediaLists();
+
+  const modal = document.getElementById("personalizeModal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closePersonalizeModal() {
+  const modal = document.getElementById("personalizeModal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function removeStudioAudio(id) {
+  if (currentVoiceId === id) {
+    stopVaultAudio();
+    currentVoiceId = null;
+  }
+  keepsakeState.voiceNotes = keepsakeState.voiceNotes.filter(v => v.id !== id);
+  renderStudioMediaLists();
+  if (activeVaultTab === "voice") renderVoicePlaylist();
+}
+
+function removeStudioMoment(id) {
+  keepsakeState.moments = keepsakeState.moments.filter(m => m.id !== id);
+  renderStudioMediaLists();
+  if (activeVaultTab === "moments") renderMomentsGallery();
+}
+
+function handleStudioAudioUpload(e) {
+  const files = Array.from(e.target.files || []);
+  files.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const title = file.name.replace(/\.[^/.]+$/, "");
+    const item = {
+      id: "aud-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      title,
+      isDemo: false,
+      duration: 0,
+      url
+    };
+    const probe = new Audio(url);
+    probe.addEventListener("loadedmetadata", () => {
+      item.duration = probe.duration || 0;
+      renderStudioMediaLists();
+      if (activeVaultTab === "voice") renderVoicePlaylist();
+    });
+    keepsakeState.voiceNotes.push(item);
+  });
+  e.target.value = "";
+  renderStudioMediaLists();
+}
+
+function handleStudioMomentUpload(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  keepsakeState.moments = keepsakeState.moments.filter(m => m.type !== "quote");
+
+  const uploadedPhotos = [];
+  files.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const isVideo = file.type.startsWith("video/");
+    const cleanName = file.name.replace(/\.[^/.]+$/, "");
+    keepsakeState.moments.push({
+      id: "mom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      type: isVideo ? "video" : "image",
+      caption: cleanName,
+      url
+    });
+    if (!isVideo) {
+      uploadedPhotos.push({ url, caption: cleanName });
+    }
+  });
+
+  if (uploadedPhotos.length > 0) {
+    keepsakeState.butterflyMemories.forEach((mem, idx) => {
+      const pick = uploadedPhotos[idx % uploadedPhotos.length];
+      mem.photo = pick.url;
+      mem.caption = pick.caption;
+    });
+  }
+
+  e.target.value = "";
+  renderStudioMediaLists();
+}
+
+function renderStudioMediaLists() {
+  document.getElementById("studioAudioCount").textContent = keepsakeState.voiceNotes.length;
+  document.getElementById("studioAudioList").innerHTML = keepsakeState.voiceNotes.map((v, i) => `
+    <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+      <span class="text-[10px] font-bold text-[#f5d076]">0${i + 1}</span>
+      <input type="text" value="${escapeHtml(v.title)}" oninput="keepsakeState.voiceNotes[${i}].title=this.value" class="flex-1 bg-transparent text-xs text-white focus:outline-none min-w-0">
+      <button onclick="removeStudioAudio('${v.id}')" class="text-stone-400 hover:text-rose-400 p-1 cursor-pointer" title="Remove audio">✕</button>
+    </div>
+  `).join("");
+
+  document.getElementById("studioMomentCount").textContent = keepsakeState.moments.length;
+  document.getElementById("studioMomentList").innerHTML = keepsakeState.moments.map((m, i) => `
+    <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-1.5">
+      <span class="text-[10px] font-bold text-emerald-300 uppercase">${m.type}</span>
+      <input type="text" value="${escapeHtml(m.caption)}" oninput="keepsakeState.moments[${i}].caption=this.value" class="flex-1 bg-transparent text-xs text-white focus:outline-none min-w-0">
+      <button onclick="removeStudioMoment('${m.id}')" class="text-stone-400 hover:text-rose-400 p-1 cursor-pointer" title="Remove moment">✕</button>
+    </div>
+  `).join("");
+
+  const bfCountEl = document.getElementById("studioButterflyCount");
+  const bfListEl = document.getElementById("studioButterflyList");
+  if (bfCountEl && bfListEl) {
+    bfCountEl.textContent = keepsakeState.butterflyMemories.length;
+    bfListEl.innerHTML = keepsakeState.butterflyMemories.map((mem, i) => `
+      <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <input type="text" value="${escapeHtml(mem.tag)}" oninput="keepsakeState.butterflyMemories[${i}].tag=this.value" class="w-28 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-[#f5d076] focus:outline-none" placeholder="Tag">
+          <input type="text" value="${escapeHtml(mem.date)}" oninput="keepsakeState.butterflyMemories[${i}].date=this.value" class="w-24 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-stone-300 focus:outline-none" placeholder="Date">
+          <label class="px-2 py-1 rounded-lg bg-pink-500/20 border border-pink-400/30 text-pink-200 text-[10px] font-semibold cursor-pointer">
+            Photo
+            <input type="file" accept="image/*" class="hidden" onchange="handleSingleButterflyPhoto(event, ${i})">
+          </label>
+        </div>
+        <input type="text" value="${escapeHtml(mem.caption)}" oninput="keepsakeState.butterflyMemories[${i}].caption=this.value" class="w-full bg-transparent text-xs text-white focus:outline-none" placeholder="Memory caption">
+      </div>
+    `).join("");
+  }
+}
+
+function handleSingleButterflyPhoto(e, idx) {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !keepsakeState.butterflyMemories[idx]) return;
+  keepsakeState.butterflyMemories[idx].photo = URL.createObjectURL(file);
+  if (!keepsakeState.butterflyMemories[idx].caption) {
+    keepsakeState.butterflyMemories[idx].caption = file.name.replace(/\.[^/.]+$/, "");
+  }
+  e.target.value = "";
+  renderStudioMediaLists();
+}
+
+let hoveredButterflyIndex = -1;
+let activeLightboxIndex = 0;
+
+function findButterflyAtPoint(x, y) {
+  if (!butterfliesEnabled) return -1;
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  butterflies.forEach((b, idx) => {
+    const radius = Math.max(26, b.size * 2.5);
+    const dist = Math.hypot(x - b.x, y - b.y);
+    if (dist <= radius && dist < bestDist) {
+      bestDist = dist;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
+function updateButterflyHover(x, y) {
+  hoveredButterflyIndex = findButterflyAtPoint(x, y);
+  bfCanvas.classList.toggle('butterfly-hoverable', hoveredButterflyIndex !== -1);
+  cv.style.cursor = hoveredButterflyIndex !== -1 ? 'pointer' : (state.isDragging ? 'grabbing' : 'grab');
+}
+
+function openMemoryLightbox(index = 0) {
+  const list = keepsakeState.butterflyMemories;
+  if (!list || !list.length) return;
+  activeLightboxIndex = ((index % list.length) + list.length) % list.length;
+  renderMemoryLightbox();
+  const modal = document.getElementById('memoryLightbox');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  playMusicBoxNote(783.99);
+}
+
+function closeMemoryLightbox() {
+  const modal = document.getElementById('memoryLightbox');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function handleLightboxBackdrop(e) {
+  if (e.target.id === 'memoryLightbox') closeMemoryLightbox();
+}
+
+function stepMemoryLightbox(delta) {
+  const list = keepsakeState.butterflyMemories;
+  if (!list || !list.length) return;
+  activeLightboxIndex = (activeLightboxIndex + delta + list.length) % list.length;
+  renderMemoryLightbox();
+}
+
+function renderMemoryLightbox() {
+  const list = keepsakeState.butterflyMemories;
+  const mem = list[activeLightboxIndex];
+  document.getElementById('lightboxTag').textContent = mem.tag || `Memory #${activeLightboxIndex + 1}`;
+  document.getElementById('lightboxDate').textContent = mem.date || 'Dec 2026';
+  document.getElementById('lightboxPhoto').src = mem.photo;
+  document.getElementById('lightboxCaption').textContent = mem.caption || '';
+  document.getElementById('lightboxCounter').textContent = `${activeLightboxIndex + 1} / ${list.length}`;
+}
+
+function saveStudioSettings() {
+  const newName = document.getElementById("studioNameInput").value.trim() || "የኔ ቅምጥል";
+  const newSub = document.getElementById("studioSubInput").value.trim();
+  const rawLetter = document.getElementById("studioLetterInput").value.trim();
+  const newSign = document.getElementById("studioSignOffInput").value.trim();
+
+  keepsakeState.herName = newName;
+  if (newSub) keepsakeState.coverSubtitle = newSub;
+  if (rawLetter) {
+    keepsakeState.letterParagraphs = rawLetter.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  }
+  if (newSign) keepsakeState.signOff = newSign;
+
+  syncKeepsakeUI();
+  closePersonalizeModal();
+  state.burst = Math.min(2.0, state.burst + 1.2);
+}
+
+function syncKeepsakeUI() {
+  document.getElementById("brandSubName").textContent = keepsakeState.herName;
+  document.getElementById("coverTitleName").textContent = keepsakeState.herName;
+  document.getElementById("vaultHeaderName").textContent = keepsakeState.herName;
+  document.getElementById("coverSubtitleText").textContent = keepsakeState.coverSubtitle;
+  renderLetterContent();
+  renderVoicePlaylist();
+  renderMomentsGallery();
+}
+
+function copyShareableUrl() {
+  const base = window.location.href.split("?")[0];
+  const url = keepsakeState.herName !== "የኔ ቅምጥል" ? `${base}?her=${encodeURIComponent(keepsakeState.herName)}` : base;
+  const tmp = document.createElement("input");
+  tmp.value = url;
+  document.body.appendChild(tmp);
+  tmp.select();
+  document.execCommand("copy");
+  document.body.removeChild(tmp);
+
+  const btn = document.getElementById("copyLinkBtn");
+  if (btn) {
+    btn.textContent = "Copied ✓";
+    setTimeout(() => { btn.textContent = "Copy Link"; }, 1800);
+  }
+}
+
+function fmtTime(sec) {
+  if (!sec || isNaN(sec)) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+if (matchMedia('(pointer: coarse)').matches) {
+  const hintEl = document.querySelector('.hint-text');
+  if (hintEl) {
+    hintEl.textContent = 'Drag to orbit · Pinch to zoom · Tap for breeze';
+  }
+}
+
+window.onload = function () {
+  syncKeepsakeUI();
+  initButterflies();
+  requestAnimationFrame(frame);
+  requestAnimationFrame(butterflyLoop);
+};
+
+// ============================================================================
+// PART 3: GLOWING 2D BIOLUMINESCENT BUTTERFLIES ADD-ON
+// ============================================================================
+const bfCanvas = document.getElementById('butterflyCanvas');
+const bfCtx = bfCanvas.getContext('2d');
+
+const BUTTERFLY_THEMES = {
+  stargazer: { core: '#fff0f7', inner: '#ff69b4', outer: '#e11d74', glow: 'rgba(244, 63, 142, 0.85)', dust: '#ffd1e8' },
+  tiger: { core: '#fffbeb', inner: '#fbbf24', outer: '#ea580c', glow: 'rgba(245, 158, 11, 0.85)', dust: '#fde68a' },
+  moonlight: { core: '#ffffff', inner: '#e2e8f0', outer: '#94a3b8', glow: 'rgba(226, 232, 240, 0.85)', dust: '#f1f5f9' },
+  biolum: { core: '#ecfeff', inner: '#38bdf8', outer: '#8b5cf6', glow: 'rgba(56, 189, 248, 0.9)', dust: '#a5f3fc' }
+};
+
+let butterfliesEnabled = true;
+const butterflies = [];
+const stardust = [];
+const bfPointer = { x: -9999, y: -9999, active: false };
+
+function resizeButterflyCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bfCanvas.width = window.innerWidth * dpr;
+  bfCanvas.height = window.innerHeight * dpr;
+  bfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeButterflyCanvas);
+
+window.addEventListener('pointermove', e => {
+  bfPointer.x = e.clientX;
+  bfPointer.y = e.clientY;
+  bfPointer.active = true;
+});
+
+window.addEventListener('pointerleave', () => {
+  bfPointer.active = false;
+});
+
+const butterflyToggleBtn = document.getElementById('butterflyToggleBtn');
+if (butterflyToggleBtn) {
+  butterflyToggleBtn.addEventListener('click', () => {
+    butterfliesEnabled = !butterfliesEnabled;
+    bfCanvas.style.opacity = butterfliesEnabled ? '1' : '0';
+    butterflyToggleBtn.textContent = butterfliesEnabled ? '🦋 On' : '🦋 Off';
+  });
+}
+
+function initButterflies() {
+  resizeButterflyCanvas();
+  butterflies.length = 0;
+  const count = 8;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  const anchors = [
+    { rx: 0.52, ry: 0.44 },
+    { rx: 0.38, ry: 0.32 },
+    { rx: 0.42, ry: 0.62 },
+    { rx: 0.64, ry: 0.58 }
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const a = anchors[i % anchors.length];
+    butterflies.push({
+      x: w * a.rx + (Math.random() - 0.5) * 180,
+      y: h * a.ry + (Math.random() - 0.5) * 160,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: (Math.random() - 0.5) * 1.4,
+      anchorIdx: i % anchors.length,
+      orbitAngle: Math.random() * Math.PI * 2,
+      orbitSpeed: (0.28 + Math.random() * 0.25) * (i % 2 === 0 ? 1 : -1),
+      orbitRadius: 55 + Math.random() * 85,
+      size: 10 + Math.random() * 7.5,
+      flapPhase: Math.random() * Math.PI * 2,
+      flapSpeed: 8.5 + Math.random() * 4.5,
+      angle: 0,
+      scatterTimer: 0
+    });
+  }
+}
+
+function scatterButterflies(originX, originY, power = 1.0) {
+  if (!butterfliesEnabled) return;
+  const theme = BUTTERFLY_THEMES[currentPaletteName] || BUTTERFLY_THEMES.stargazer;
+
+  butterflies.forEach(b => {
+    const dx = b.x - originX;
+    const dy = b.y - originY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const force = (5.2 + Math.random() * 4.0) * power;
+    b.vx += (dx / dist) * force;
+    b.vy += (dy / dist) * force - 1.5;
+    b.scatterTimer = 1.1;
+
+    for (let s = 0; s < 5; s++) {
+      stardust.push({
+        x: b.x + (Math.random() - 0.5) * 14,
+        y: b.y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: (Math.random() - 0.5) * 2.2 - 0.5,
+        life: 1.0,
+        decay: 0.02 + Math.random() * 0.015,
+        size: 1.6 + Math.random() * 2.2,
+        color: theme.dust
+      });
+    }
+  });
+}
+
+function drawSingleButterfly(ctx, b, theme, isHovered = false) {
+  const wingScale = 0.24 + 0.76 * Math.abs(Math.sin(b.flapPhase));
+  const s = b.size;
+
+  ctx.save();
+  ctx.translate(b.x, b.y);
+
+  if (isHovered) {
+    ctx.save();
+    ctx.strokeStyle = theme.core;
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = theme.glow;
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 2.05, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.rotate(b.angle + Math.PI * 0.5);
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = theme.glow;
+
+  [-1, 1].forEach(side => {
+    ctx.save();
+    ctx.scale(side * wingScale, 1);
+
+    const gradTop = ctx.createRadialGradient(s * 0.25, -s * 0.25, s * 0.05, s * 0.55, -s * 0.45, s * 1.15);
+    gradTop.addColorStop(0, theme.core);
+    gradTop.addColorStop(0.45, theme.inner);
+    gradTop.addColorStop(1, theme.outer);
+
+    ctx.fillStyle = gradTop;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.08);
+    ctx.bezierCurveTo(s * 0.55, -s * 1.15, s * 1.48, -s * 0.95, s * 1.18, -s * 0.05);
+    ctx.bezierCurveTo(s * 0.95, s * 0.22, s * 0.35, s * 0.16, 0, s * 0.04);
+    ctx.closePath();
+    ctx.fill();
+
+    const gradBot = ctx.createRadialGradient(s * 0.2, s * 0.3, s * 0.04, s * 0.45, s * 0.55, s * 0.85);
+    gradBot.addColorStop(0, theme.core);
+    gradBot.addColorStop(0.55, theme.inner);
+    gradBot.addColorStop(1, theme.outer);
+
+    ctx.fillStyle = gradBot;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.06);
+    ctx.bezierCurveTo(s * 0.72, s * 0.12, s * 0.96, s * 0.75, s * 0.48, s * 1.02);
+    ctx.bezierCurveTo(s * 0.18, s * 1.1, s * 0.05, s * 0.55, 0, s * 0.22);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = theme.core;
+    ctx.lineWidth = 0.7;
+    ctx.globalAlpha = 0.65;
+    ctx.stroke();
+
+    ctx.restore();
+  });
+
+  ctx.fillStyle = theme.core;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.06, s * 0.09, s * 0.46, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+let bfLastTime = performance.now();
+function butterflyLoop(now) {
+  const dt = Math.min(0.05, (now - bfLastTime) * 0.001);
+  bfLastTime = now;
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  bfCtx.clearRect(0, 0, w, h);
+
+  if (butterfliesEnabled) {
+    const theme = BUTTERFLY_THEMES[currentPaletteName] || BUTTERFLY_THEMES.stargazer;
+    const anchors = [
+      { x: w * 0.52, y: h * 0.44 },
+      { x: w * 0.36, y: h * 0.32 },
+      { x: w * 0.40, y: h * 0.62 },
+      { x: w * 0.65, y: h * 0.58 }
+    ];
+
+    butterflies.forEach(b => {
+      const speedMult = b.scatterTimer > 0 ? 1.85 : 1.0;
+      b.flapPhase += b.flapSpeed * speedMult * dt;
+      if (b.scatterTimer > 0) b.scatterTimer = Math.max(0, b.scatterTimer - dt);
+
+      b.orbitAngle += b.orbitSpeed * dt;
+      const anchor = anchors[b.anchorIdx];
+      const targetX = anchor.x + Math.cos(b.orbitAngle) * b.orbitRadius;
+      const targetY = anchor.y + Math.sin(b.orbitAngle * 1.3) * (b.orbitRadius * 0.72);
+
+      b.vx += (targetX - b.x) * 0.0018;
+      b.vy += (targetY - b.y) * 0.0018;
+
+      if (bfPointer.active) {
+        const dx = b.x - bfPointer.x;
+        const dy = b.y - bfPointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 115 && dist > 1) {
+          const push = (1 - dist / 115) * 0.38;
+          b.vx += (dx / dist) * push;
+          b.vy += (dy / dist) * push;
+        }
+      }
+
+      b.vx *= 0.965;
+      b.vy *= 0.965;
+      b.x += b.vx;
+      b.y += b.vy;
+
+      if (b.x < -30) b.x = w + 20;
+      if (b.x > w + 30) b.x = -20;
+      if (b.y < -30) b.y = h + 20;
+      if (b.y > h + 30) b.y = -20;
+
+      const targetAngle = Math.atan2(b.vy, b.vx);
+      let diff = targetAngle - b.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      b.angle += diff * 0.12;
+
+      if (Math.random() < (b.scatterTimer > 0 ? 0.55 : 0.18)) {
+        stardust.push({
+          x: b.x + (Math.random() - 0.5) * 6,
+          y: b.y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5 - 0.25,
+          life: 1.0,
+          decay: 0.018 + Math.random() * 0.015,
+          size: 1.2 + Math.random() * 1.8,
+          color: theme.dust
+        });
+      }
+
+      drawSingleButterfly(bfCtx, b, theme, butterflies.indexOf(b) === hoveredButterflyIndex);
+    });
+
+    bfCtx.save();
+    for (let i = stardust.length - 1; i >= 0; i--) {
+      const p = stardust[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        stardust.splice(i, 1);
+        continue;
+      }
+      bfCtx.globalAlpha = p.life * 0.85;
+      bfCtx.fillStyle = p.color;
+      bfCtx.shadowBlur = 8;
+      bfCtx.shadowColor = theme.glow;
+      bfCtx.beginPath();
+      bfCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      bfCtx.fill();
+    }
+    bfCtx.restore();
+  }
+
+  requestAnimationFrame(butterflyLoop);
+}
+</script>
+</body>
+</html>
